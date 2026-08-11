@@ -1,0 +1,32 @@
+name: Publish installation package v4.03
+
+on:
+  push:
+    tags:
+      - "build-v4.03"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble and verify package
+        shell: bash
+        run: |
+          cd release-parts
+          cat TikTok-Browser-Agent-Local-v4.03.zip.part-* > TikTok-Browser-Agent-Local-v4.03.zip
+          sha256sum --check TikTok-Browser-Agent-Local-v4.03.zip.sha256.txt
+      - name: Create public release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v4.03 \
+            release-parts/TikTok-Browser-Agent-Local-v4.03.zip \
+            release-parts/TikTok-Browser-Agent-Local-v4.03.zip.sha256.txt \
+            --target main \
+            --title "TikTok Browser Agent v4.03" \
+            --notes "Interactive website demo and public installation package for Agent v4.03. Runtime data is not included."
