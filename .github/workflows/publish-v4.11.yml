@@ -1,0 +1,32 @@
+name: Publish installation package v4.11
+
+on:
+  push:
+    tags:
+      - "build-v4.11"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble and verify package
+        shell: bash
+        run: |
+          cd release-parts
+          cat TikTok-Browser-Agent-Local-v4.11.zip.part-* > TikTok-Browser-Agent-Local-v4.11.zip
+          sha256sum --check TikTok-Browser-Agent-Local-v4.11.zip.sha256.txt
+      - name: Create public release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v4.11 \
+            release-parts/TikTok-Browser-Agent-Local-v4.11.zip \
+            release-parts/TikTok-Browser-Agent-Local-v4.11.zip.sha256.txt \
+            --target main \
+            --title "TikTok Browser Agent Local v4.11" \
+            --notes "v4.11 corrects invitation-message sharing for full target plans. Chat sharing now runs only when the current task actually invited creators into that plan before it became full. Plans already full before the task skip sharing and continue through the existing duplicate-plan flow. The existing Create plan before inviting option remains compatible, and local data is preserved."
